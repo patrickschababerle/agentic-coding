@@ -34,7 +34,11 @@ test('pane and band show tasks done / total', async ($, on) => {
       expect(await pane.find({ type: "Text", text: /Task 3: Offers/ })).toBeDefined()
       expect(await pane.find({ type: "Text", text: /Each product gets one offer/ })).toBeDefined()
       expect(await pane.find({ type: 'Text', text: /4 nicht gestartet/ })).toBeDefined()
-      expect(await pane.find({ type: 'Text', text: /24 Agents/ })).toBeDefined()
+      const strips = (await pane.findAll({ type: 'Svg' })).filter(x => String(x.props.alt).includes('abgeschlossen'))
+      expect(strips.length).toBe(1)
+      expect(String(strips[0]!.props.alt)).toBe('6 von 12 Tasks abgeschlossen, 24 Agents')
+      expect(String(strips[0]!.props.source)).toContain('6/12 Tasks')
+      expect(strips[0]!.props.width).toBe(300)
     }
     await pane.unmount()
   }

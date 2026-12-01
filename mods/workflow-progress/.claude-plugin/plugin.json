@@ -1,6 +1,6 @@
 {
   "name": "workflow-progress",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shows Workflow (ultracode) progress: tasks done/total per phase, runtime, ETA, models, effort and tokens in a side pane and a band above the prompt.",
   "types": "./types/index.d.ts",
   "author": {

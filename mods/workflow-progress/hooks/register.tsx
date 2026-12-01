@@ -3,7 +3,7 @@ import type { Register, Timer } from 'claude-code'
 
 import type { PhaseView, RunView, TaskView } from '../types'
 import type { IconName } from './icons'
-import { C, icon, miniBar, modelColor, ring } from './icons'
+import { C, icon, miniBar, modelColor, phaseStrip, ring } from './icons'
 import type { AgentStats, MetaLabels, TaskInfo } from './progress'
 import { bar, billedTokens, briefPathOf, firstAgents, infoFromArgsItem, infoFromBrief, infoFromPrompt, promptFromTranscript, computeRun, fmtClock, fmtDuration, fmtTokens, noTokens, scanAgentLines, findArgsOfUse, findLaunchId, projectLabel, unlabelledAgents } from './progress'
 
@@ -736,24 +736,25 @@ export const register: Register = on => {
                     <Box flexDirection="column" gap="xs">
                       <Box flexDirection="row" gap="sm" alignItems="center">
                         <Svg source={icon(PHASE_ICON[s], color)} alt={PHASE_WORD[s]} width={18} height={18} />
-                        <Box flexGrow={1} flexShrink={1}>
-                          <Button key={`toggle:${k}`} plain onPress={() => toggle(k)}>
-                            {`${isOpen ? '▾' : '▸'} ${p.title}`}
-                          </Button>
-                        </Box>
-                        <Box width={11} justifyContent="flex-end" flexShrink={0}>
-                          <Text size="caption" dimColor tabular>
-                            {p.agentsStarted} Agents
-                          </Text>
-                        </Box>
-                        <Box width={barWidth} flexShrink={0}>
-                          <Svg source={miniBar(p.done, p.running, p.total, color, barWidth)} alt="" width={barWidth} height={8} />
-                        </Box>
-                        <Box width={6} justifyContent="flex-end" flexShrink={0}>
-                          <Text size="footnote" tabular dimColor>
-                            {p.done}/{p.total}
-                          </Text>
-                        </Box>
+                        <Button key={`toggle:${k}`} plain onPress={() => toggle(k)}>
+                          {`${isOpen ? '▾' : '▸'} ${p.title}`}
+                        </Button>
+                        <Box flexGrow={1} />
+                        {(() => {
+                          const strip = phaseStrip(
+                            { done: p.done, running: p.running, total: p.total, agents: p.agentsStarted },
+                            color,
+                            unit(v),
+                          )
+                          return (
+                            <Svg
+                              source={strip.source}
+                              alt={`${p.done} von ${p.total} ${unit(v)} abgeschlossen, ${p.agentsStarted} Agents`}
+                              width={strip.width}
+                              height={strip.height}
+                            />
+                          )
+                        })()}
                       </Box>
                       {isOpen && (
                         <Box flexDirection="column" gap="xs" paddingLeft={4}>
@@ -761,21 +762,14 @@ export const register: Register = on => {
                             <Box flexDirection="column">
                               <Box flexDirection="row" gap="sm" alignItems="center">
                                 <Svg source={icon(TASK_ICON[t.state], TASK_COLOR[t.state])} alt={t.state} width={14} height={14} />
-                                <Box width={10} flexShrink={0}>
-                                  <Text size="footnote" dimColor tabular>
-                                    {t.key}
-                                  </Text>
-                                </Box>
                                 <Box flexGrow={1} flexShrink={1}>
                                   <Text size="footnote" weight="semibold">
                                     {t.subject || t.key}
                                   </Text>
                                 </Box>
-                                <Box width={8} justifyContent="flex-end" flexShrink={0}>
-                                  <Text size="caption" tabular>
-                                    {t.tokens > 0 ? fmtTokens(t.tokens) : '–'}
-                                  </Text>
-                                </Box>
+                                <Text size="caption" tabular>
+                                  {t.tokens > 0 ? fmtTokens(t.tokens) : '–'}
+                                </Text>
                               </Box>
                               <Box flexDirection="column" paddingLeft={4}>
                                 {t.description ? (
@@ -784,7 +778,7 @@ export const register: Register = on => {
                                   </Text>
                                 ) : null}
                                 <Text size="caption" dimColor>
-                                  {[t.step, t.models.join(' → '), t.agents > 1 ? `${t.agents} Agents` : '']
+                                  {[t.subject ? t.key : '', t.step, t.models.join(' → '), t.agents > 1 ? `${t.agents} Agents` : '']
                                     .filter(Boolean)
                                     .join(' · ')}
                                 </Text>

@@ -95,3 +95,33 @@ export function modelColor(model: string): string {
   if (/haiku/i.test(model)) return C.green
   return C.gray
 }
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/**
+ * A phase's right-hand block as one fixed-size drawing, so every row lines up:
+ * agent count (right-aligned) · bar · "x/n Tasks" (right-aligned).
+ */
+export function phaseStrip(
+  p: { done: number; running: number; total: number; agents: number },
+  color: string,
+  unitLabel: string,
+): { source: string; width: number; height: number } {
+  const W = 300
+  const H = 18
+  const agentsRight = 74
+  const barX = 84
+  const barW = 130
+  const fd = p.total > 0 ? Math.min(1, p.done / p.total) : 0
+  const fr = p.total > 0 ? Math.min(1 - fd, p.running / p.total) : 0
+  const font = `font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" style="font-variant-numeric: tabular-nums"`
+  const source =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
+    `<text x="${agentsRight}" y="13" text-anchor="end" font-size="11" fill="#8A8F98" ${font}>${p.agents} Agents</text>` +
+    `<rect x="${barX}" y="6" width="${barW}" height="6" rx="3" fill="${C.track}"/>` +
+    (fr > 0 ? `<rect x="${barX}" y="6" width="${((fd + fr) * barW).toFixed(1)}" height="6" rx="3" fill="${color}" opacity=".35"/>` : '') +
+    (fd > 0 ? `<rect x="${barX}" y="6" width="${Math.max(6, fd * barW).toFixed(1)}" height="6" rx="3" fill="${color}"/>` : '') +
+    `<text x="${W}" y="13" text-anchor="end" font-size="12" font-weight="600" fill="#7C828C" ${font}>${p.done}/${p.total} ${esc(unitLabel)}</text>` +
+    `</svg>`
+  return { source, width: W, height: H }
+}
