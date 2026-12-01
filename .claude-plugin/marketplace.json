@@ -6,9 +6,9 @@
   },
   "plugins": [
     {
-      "name": "schababerle-skills",
+      "name": "schababerle-agentic-coding",
       "source": "./",
-      "description": "Patrick Schababerle's agent skills, including better-grill-me.",
+      "description": "Patrick Schababerle's agent skills, mods and plugins, including better-grill-me.",
       "category": "productivity"
     }
   ]
