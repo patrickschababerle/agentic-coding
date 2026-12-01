@@ -10,6 +10,12 @@
       "source": "./",
       "description": "Patrick Schababerle's agent skills, mods and plugins, including better-grill-me.",
       "category": "productivity"
+    },
+    {
+      "name": "workflow-progress",
+      "source": "./mods/workflow-progress",
+      "description": "Workflow (ultracode) progress: tasks done/total per phase, runtime, ETA, models, effort and tokens in a side pane and a band above the prompt.",
+      "category": "productivity"
     }
   ]
 }
